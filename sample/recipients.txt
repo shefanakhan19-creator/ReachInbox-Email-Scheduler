@@ -1,0 +1,3 @@
+one.per.line@example.test
+second.address@example.test
+third.address@example.test

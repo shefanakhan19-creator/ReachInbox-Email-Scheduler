@@ -1,0 +1,5 @@
+email,name
+good.one@example.test,Good One
+GOOD.ONE@example.test,Duplicate (different case)
+missing-domain@,Broken
+good.two@example.test,Good Two

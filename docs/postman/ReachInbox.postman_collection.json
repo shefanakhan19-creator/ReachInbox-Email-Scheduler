@@ -1,0 +1,70 @@
+{
+  "info": {
+    "name": "ReachInbox Email Scheduler",
+    "description": "Log in with Google in the browser first, then copy the `session` cookie value (DevTools > Application > Cookies > localhost) into the collection variable `session`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "session", "value": "PASTE_SESSION_COOKIE_VALUE" },
+    { "key": "senderId", "value": "1" }
+  ],
+  "auth": { "type": "noauth" },
+  "item": [
+    { "name": "Health (no auth)", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Unauthorized check (expects 401)", "request": { "method": "GET", "url": "{{baseUrl}}/api/me" } },
+    { "name": "Me", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/me" } },
+    { "name": "Config", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/config" } },
+    { "name": "List senders", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/senders" } },
+    { "name": "Create Ethereal sender", "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/senders/ethereal" } },
+    {
+      "name": "Schedule emails (file upload)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Cookie", "value": "session={{session}}" }, { "key": "Idempotency-Key", "value": "postman-demo-0001" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "senderId", "value": "{{senderId}}", "type": "text" },
+            { "key": "subject", "value": "Hello from Postman", "type": "text" },
+            { "key": "body", "value": "This is a test email.", "type": "text" },
+            { "key": "startAt", "value": "2030-01-01T09:00:00Z", "type": "text" },
+            { "key": "delaySeconds", "value": "5", "type": "text" },
+            { "key": "hourlyLimit", "value": "20", "type": "text" },
+            { "key": "file", "type": "file", "src": "sample/recipients.csv" }
+          ]
+        },
+        "url": "{{baseUrl}}/api/emails/schedule"
+      }
+    },
+    {
+      "name": "Schedule single email (replay same key => duplicate:true)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Cookie", "value": "session={{session}}" }, { "key": "Idempotency-Key", "value": "postman-demo-0002" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "senderId", "value": "{{senderId}}", "type": "text" },
+            { "key": "subject", "value": "Single", "type": "text" },
+            { "key": "body", "value": "One recipient.", "type": "text" },
+            { "key": "startAt", "value": "2030-01-01T09:00:00Z", "type": "text" },
+            { "key": "delaySeconds", "value": "0", "type": "text" },
+            { "key": "hourlyLimit", "value": "10", "type": "text" },
+            { "key": "recipients", "value": "single@example.test", "type": "text" }
+          ]
+        },
+        "url": "{{baseUrl}}/api/emails/schedule"
+      }
+    },
+    { "name": "Scheduled emails", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/emails/scheduled?page=1&pageSize=20" } },
+    { "name": "Sent emails", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/emails/sent?page=1&pageSize=20" } },
+    { "name": "Summary", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/emails/summary" } },
+    { "name": "Search (Elasticsearch)", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/search?q=example&view=scheduled" } },
+    { "name": "Slack status", "request": { "method": "GET", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/slack/status" } },
+    { "name": "Slack test message", "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/slack/test" } },
+    { "name": "Slack disconnect", "request": { "method": "DELETE", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/slack" } },
+    { "name": "Reconcile MySQL <-> Redis", "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/admin/reconcile" } },
+    { "name": "Reindex Elasticsearch", "request": { "method": "POST", "header": [{ "key": "Cookie", "value": "session={{session}}" }], "url": "{{baseUrl}}/api/admin/reindex" } }
+  ]
+}
