@@ -11,6 +11,7 @@ export async function runMigrations(): Promise<void> {
     port: env.DB_PORT,
     user: env.DB_USER,
     password: env.DB_PASSWORD,
+    allowPublicKeyRetrieval: true,
     multipleStatements: true,
   });
   try {
